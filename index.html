@@ -55,7 +55,7 @@ a{color:inherit}
 .pastille{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--or);background:transparent;color:var(--or-clair);font-family:var(--titre);font-weight:600;font-size:14px;letter-spacing:.04em;cursor:pointer}
 .page{max-width:1000px;margin-inline:auto;padding-block:20px 112px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
 .vue{display:flex;flex-direction:column;gap:18px}
-.onglets{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--blanc);border-top:1px solid var(--trait);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.onglets{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--blanc);border-top:1px solid var(--trait);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .onglets a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 1px 7px;font-size:10.5px;font-weight:600;color:var(--gris);text-decoration:none;border-top:3px solid transparent;margin-top:-1px}
 .onglets a[aria-current="page"]{color:var(--bleu);border-top-color:var(--or)}
 .onglets a[data-v="equipe"]{display:none}
@@ -120,6 +120,15 @@ a{color:inherit}
 .puce.ok{border-color:var(--ok);color:var(--ok)}
 .puce.clos{border-color:var(--bleu);background:var(--bleu);color:var(--or-clair)}
 .puce.att{border-color:var(--or-fonce);color:var(--or-fonce)}
+.puce.ref{border-color:var(--alerte);color:var(--alerte)}
+.puce.plan{border-color:var(--gris);color:var(--gris);border-style:dashed}
+@media (max-width:560px){.ligne-b.etat{grid-template-columns:minmax(0,1fr) auto}.ligne-b.etat .num{grid-column:1 / -1;grid-row:auto}.ligne-b.etat .l3{grid-column:1 / -1}}
+.coche{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;color:var(--bleu)}
+.coche input{width:22px;height:22px;flex:none;accent-color:var(--bleu)}
+.role-st .bloc-go{display:none}
+.num .puce{font-family:var(--texte)}
+.role-st .bloc-dem,.role-st .f-dem{display:none}
+.role-st .onglets{grid-template-columns:repeat(3,minmax(0,1fr))}
 .err{color:var(--alerte);font-size:14px;font-weight:500}
 .btn{min-height:48px;padding:0 18px;border-radius:var(--r);border:1px solid var(--bleu);background:var(--blanc);color:var(--bleu);font-weight:600;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
@@ -238,7 +247,7 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
   <div class="auth-titre"><p class="sur">Chantier</p><h1>Fairmont Grand Hotel Geneva</h1><p>Suivi des carottages et des percements par sciage</p></div>
   <form id="f-auth" class="auth-carte cadre" novalidate>
     <h2 id="a-titre">Connexion</h2>
-    <p class="note demo" id="a-demo" hidden>Démonstration : aucun compte n'est nécessaire et rien n'est enregistré.</p>
+    <p class="note demo" id="a-demo" hidden>Démonstration : aucun compte n'est nécessaire et rien n'est enregistré. Le bouton entre comme administrateur, le lien du dessous montre ce que voit un sous-traitant.</p>
     <label class="field" id="a-nom-f" hidden><span>Nom et prénom</span><input type="text" id="a-nom" autocomplete="name" maxlength="60"></label>
     <label class="field"><span>Adresse e-mail</span><input type="email" id="a-mail" autocomplete="email" maxlength="120"></label>
     <label class="field" id="a-mdp-f"><span>Mot de passe</span><input type="password" id="a-mdp" autocomplete="current-password" maxlength="80"></label>
@@ -249,6 +258,7 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
       <button class="lien" type="button" id="a-vers-ins">Créer un compte</button>
       <button class="lien" type="button" id="a-vers-oubli">Mot de passe oublié</button>
       <button class="lien" type="button" id="a-vers-con" hidden>Retour à la connexion</button>
+      <button class="lien" type="button" id="a-vers-st" hidden>Entrer comme sous-traitant</button>
     </div>
   </form>
   <p class="auth-pied">Quai du Mont-Blanc 19, Genève</p>
@@ -286,6 +296,7 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
           <div><div class="h-mois" id="h-mois"></div><div class="h-n"><span id="h-n">0</span><small id="h-lib">intervention ce mois</small></div></div>
           <a class="btn btn-p" href="#saisie" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Nouvelle saisie</a>
         </div></div>
+        <div id="h-att" class="vue" hidden><h2 class="t2" id="h-att-titre">À valider</h2><ul class="lignes" id="h-att-liste"></ul></div>
         <div class="tuiles" id="h-tuiles"></div>
         <div class="duo">
           <div class="bloc"><h2 class="t2">Par support ce mois</h2><div class="carte" style="gap:0;padding-block:6px" id="h-supports"></div></div>
@@ -295,6 +306,13 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
         <ul class="lignes" id="h-derniers"></ul>
       </section>
 
+      <section id="v-afaire" class="vue" hidden>
+        <div class="tete"><h1>Travaux à faire</h1><p id="p-sous"></p></div>
+        <div class="btns bloc-go"><a class="btn btn-p" href="#saisie" id="p-ajout" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Ajouter des travaux à faire</a></div>
+        <p class="compte" id="p-compte"></p>
+        <ul class="lignes" id="p-liste"></ul>
+      </section>
+
       <section id="v-saisie" class="vue" hidden>
         <div class="tete"><h1>Nouvelle saisie</h1><p>Plusieurs éléments dans la même saisie avec le bouton +.</p></div>
         <div id="attente" class="note attente" hidden>
@@ -302,6 +320,11 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
           <span class="btns"><button class="btn" id="attente-go" type="button">Envoyer maintenant</button><button class="btn btn-danger" id="attente-del" type="button">Abandonner</button></span>
         </div>
         <form id="f-n" class="carte" novalidate>
+          <fieldset class="seg bloc-go"><legend>Saisie</legend><div class="seg-opts q2" id="n-mode-f">
+            <label class="seg-o"><input type="radio" name="n-mode" id="n-mode-fait" value="fait" checked><span>Travaux réalisés</span></label>
+            <label class="seg-o"><input type="radio" name="n-mode" id="n-mode-prevu" value="prevu"><span>Travaux à faire</span></label>
+          </div></fieldset>
+          <label class="coche bloc-go" id="n-bon-f" hidden><input type="checkbox" id="n-bon"><span>Bon à lancer : tout est prêt, le sous-traitant peut y aller</span></label>
           <div id="n-champs" class="vue"></div>
           <div class="apercu" id="n-apercu" aria-live="polite"></div>
           <p class="err" id="n-err" hidden></p>
@@ -312,13 +335,13 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
       </section>
 
       <section id="v-journal" class="vue" hidden>
-        <div class="tete"><h1>Journal</h1><p>Toutes les lignes du mois, à corriger d'un appui.</p></div>
+        <div class="tete"><h1 id="j-h1">Journal</h1><p id="j-p">Toutes les lignes du mois, à corriger d'un appui.</p></div>
         <div class="moisbar"><button class="btn" type="button" data-pas="-1" aria-label="Mois précédent">&#8249;</button><span class="mois-lib"></span><button class="btn" type="button" data-pas="1" aria-label="Mois suivant">&#8250;</button></div>
         <div class="filtres">
           <label class="field"><span>Niveau</span><select id="j-niveau"></select></label>
           <label class="field"><span>Type</span><select id="j-type"></select></label>
           <label class="field"><span>Support</span><select id="j-support"></select></label>
-          <label class="field"><span>Demandeur</span><select id="j-dem"></select></label>
+          <label class="field f-dem"><span>Demandeur</span><select id="j-dem"></select></label>
         </div>
         <p class="compte" id="j-compte"></p>
         <ul class="lignes" id="j-liste"></ul>
@@ -335,6 +358,7 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
         <h2 class="t2">Par pôle demandeur, puis par support</h2>
         <div class="tbl-wrap"><table id="m-table-dem"></table></div>
         <p class="compte" id="m-note"></p>
+        <p class="note" id="m-att" hidden></p>
         <div class="btns">
           <button class="btn btn-p" id="m-pdf" type="button">Métré du mois en PDF</button>
           <button class="btn btn-p" id="m-xlsx" type="button">Métré du mois en Excel</button>
@@ -390,7 +414,7 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
       </section>
 
       <section id="v-equipe" class="vue" hidden>
-        <div class="tete"><h1>Équipe</h1><p>Valide les nouveaux comptes et choisis qui administre.</p></div>
+        <div class="tete"><h1>Équipe</h1><p>Valide les nouveaux comptes, en GO ou en sous-traitant, et choisis qui administre.</p></div>
         <div class="lignes" id="eq-liste"></div>
         <p class="err" id="eq-err" hidden></p>
       </section>
@@ -403,10 +427,12 @@ dialog::backdrop{background:rgba(18,38,47,.68)}
   <form id="f-e" class="dlg-in" novalidate>
     <div class="dlg-tete"><h3 id="e-titre"></h3><button class="btn" id="e-fermer" type="button">Fermer</button></div>
     <p class="note" id="e-clos" hidden>Ce mois est clôturé : la ligne ne peut plus être modifiée.</p>
+    <p class="note" id="e-statut" hidden></p>
     <div id="e-champs" class="vue"></div>
     <div class="apercu" id="e-apercu"></div>
+    <label class="field" id="e-motif-f" hidden><span>Motif du refus</span><input type="text" id="e-motif" maxlength="160" autocomplete="off"></label>
     <p class="err" id="e-err" hidden></p>
-    <div class="btns" id="e-actions"><button class="btn btn-p" id="e-ok" type="submit">Enregistrer</button><button class="btn btn-danger" id="e-del" type="button">Supprimer</button></div>
+    <div class="btns" id="e-actions"><button class="btn btn-p" id="e-val" type="button" hidden>Valider</button><button class="btn btn-p" id="e-fait" type="button" hidden>Fait</button><button class="btn btn-p" id="e-ok" type="submit">Enregistrer</button><button class="btn" id="e-bon" type="button" hidden>Bon à lancer</button><button class="btn" id="e-refus" type="button" hidden>Refuser</button><button class="btn btn-danger" id="e-del" type="button">Supprimer</button></div>
   </form>
 </dialog>
 <dialog id="dlg-moi" aria-labelledby="dm-nom">
@@ -455,6 +481,7 @@ var ICO = {
   percement: '<svg viewBox="0 0 20 20" ' + S + '><rect x="3.5" y="3.5" width="13" height="13"/></svg>',
   sciage:    '<svg viewBox="0 0 20 20" ' + S + '><rect x="3.5" y="3.5" width="13" height="13" stroke-dasharray="3 2.4"/><path d="M3.5 16.5 16.5 3.5"/></svg>',
   accueil:   '<svg viewBox="0 0 20 20" ' + S + '><path d="M3 9.5 10 3.5l7 6V17H3z"/><path d="M8 17v-4.5h4V17"/></svg>',
+  afaire:    '<svg viewBox="0 0 20 20" ' + S + '><path d="M3 5.500 4.500 7 7 4M3 11.500 4.500 13 7 10M10 5.500h7M10 11.500h7M3 16.500h14"/></svg>',
   saisie:    '<svg viewBox="0 0 20 20" ' + S + '><circle cx="10" cy="10" r="7"/><path d="M10 6.5v7M6.5 10h7"/></svg>',
   journal:   '<svg viewBox="0 0 20 20" ' + S + '><path d="M4 5h12M4 10h12M4 15h8"/></svg>',
   metre:     '<svg viewBox="0 0 20 20" ' + S + '><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13.5h5"/></svg>',
@@ -462,7 +489,7 @@ var ICO = {
   demandes:  '<svg viewBox="0 0 20 20" ' + S + '><path d="M2.5 6V4.5h5l1.5 2h8.5v9.5h-15z"/></svg>',
   equipe:    '<svg viewBox="0 0 20 20" ' + S + '><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16.5c.4-3 2.3-4.5 5-4.5s4.6 1.5 5 4.5M13 4.6a2.6 2.6 0 0 1 0 4.8M14.6 12.3c1.7.5 2.7 1.900 3 4.200"/></svg>'
 };
-var NAV = [["accueil", "Accueil"], ["saisie", "Saisie"], ["journal", "Journal"], ["demandes", "Demandes"], ["metre", "Métré"], ["suivi", "Suivi"], ["equipe", "Équipe"]];
+var NAV = [["accueil", "Accueil"], ["afaire", "À faire"], ["saisie", "Saisie"], ["journal", "Journal"], ["demandes", "Demandes"], ["metre", "Métré"], ["suivi", "Suivi"], ["equipe", "Équipe"]];
 var VUES = NAV.map(function (n) { return n[0]; });
 
 /* ---------- Outils ---------- */
@@ -507,7 +534,7 @@ function calc(d) {   /* carottage : à l'unité ; sciage : surface au centième 
   var nb = d.nb > 0 ? d.nb : 0;
   if (d.type === "carottage") return { nb: nb, su: 0, s: 0, v: 0, ident: "", classe: "" };
   var brut = (d.lon || 0) * (d.lar || 0) / 10000, su = arr(brut, 2), s = arr(su * nb, 2), v = arr(su * nb * (d.ep || 0) / 100, 3), ident = "",
-    classe = !(su > 0) ? "" : su < 1 ? "< 1.0 m2" : su < 2 ? "1 < 2.0 m2" : su < 3 ? "2 < 3.0 m2" : "";   /* sous 3 m2 d'ouverture, le sciage se compte à l'unité */
+    classe = d.support === "dalle" || !(su > 0) ? "" : su < 1 ? "< 1.0 m2" : su < 2 ? "1 < 2.0 m2" : su < 3 ? "2 < 3.0 m2" : "";   /* dans un mur, sous 3 m2 d'ouverture, le sciage se compte à l'unité ; en dalle, toujours au m3 */
   if (d.type === "sciage" && d.support === "voile") { if (su >= 1 && su < 2) ident = T12; else if (su >= 2 && su < 3) ident = T23; }
   return { nb: nb, su: su, s: s, v: v, ident: ident, classe: classe };
 }
@@ -526,7 +553,8 @@ function storeDemo() {
     { uid: "demo", nom: "Alain Kanik", email: "a.kanik@exemple.ch", role: "admin", actif: true },
     { uid: "m2", nom: "Marc Reynaud", email: "m.reynaud@exemple.ch", role: "membre", actif: true },
     { uid: "m3", nom: "Julie Dumont", email: "j.dumont@exemple.ch", role: "membre", actif: true },
-    { uid: "m4", nom: "Paulo Ferreira", email: "p.ferreira@exemple.ch", role: "membre", actif: false }
+    { uid: "m4", nom: "Paulo Ferreira", email: "p.ferreira@exemple.ch", role: "membre", actif: false },
+    { uid: "st1", nom: "Marco Rossi", email: "m.rossi@exemple.ch", role: "st", actif: true }
   ];
   var G = [
     ["2026-10-06","S3","A02","carottage","dalle",82,30,0,6,"Axe C/4","A. Kanik"],["2026-10-08","S3","A03","sciage","voile",91.4,255,20,1,"Voile axe 12","M. Reynaud"],
@@ -549,21 +577,38 @@ function storeDemo() {
     if (g[3] === "carottage") { d.diam = g[5]; d.prof = g[6]; } else { d.lon = g[5]; d.lar = g[6]; d.ep = g[7]; }
     cpt[d.type]++; d.num = cpt[d.type]; lignes.set("ex" + k, d);
   });
+  [["2026-12-11","S2","A03","carottage","voile",152,25,0,3,"Voile technique","valide"],["2026-12-14","S2","A03","carottage","voile",202,25,0,1,"Voile ascenseur","attente"],
+   ["2026-12-15","S1","A02","sciage","voile",110,150,20,1,"Porte local 1.14","attente"],["2026-12-15","S1","A02","carottage","dalle",82,30,0,4,"Axe D/5","refuse"]].forEach(function (g, k) {
+    var d = { date: g[0], mois: g[0].slice(0, 7), niveau: g[1], zone: g[2], type: g[3], support: g[4], nb: g[8], lieu: g[9], rem: "", par: "Marco Rossi", auteur: "st1", ouv: "existant", dem: "", ddem: "", ref: "", cree: g[0] + "T1" + k + ":30:00.000Z", statut: g[10] };
+    if (g[3] === "carottage") { d.diam = g[5]; d.prof = g[6]; } else { d.lon = g[5]; d.lar = g[6]; d.ep = g[7]; }
+    if (g[10] === "valide") { cpt[d.type]++; d.num = cpt[d.type]; d.dem = "CVSE"; d.valPar = "Alain Kanik"; d.valLe = "2026-12-12T08:00:00.000Z"; }
+    if (g[10] === "refuse") d.motif = "Diamètre à vérifier sur place";
+    lignes.set("st" + k, d);
+  });
+  [["S1","A04","carottage","dalle",102,28,0,6,"Axes G à H",true,"2026-12-18","CVSE"],["S1","A04","sciage","voile",90,215,20,1,"Porte local 1.31",true,"2026-12-19","GO"],["RDC","B01","sciage","dalle",120,80,25,2,"Trémies CVSE, plans en cours",false,"","CVSE"]].forEach(function (g, k) {
+    var d = { date: "", mois: "prevu", pour: g[10], bon: g[9], statut: "prevu", niveau: g[0], zone: g[1], type: g[2], support: g[3], nb: g[7], lieu: g[8], rem: "", par: "Alain Kanik", auteur: "demo", ouv: "existant", dem: g[11], ddem: "", ref: "", cree: "2026-12-14T1" + k + ":00:00.000Z" };
+    if (g[2] === "carottage") { d.diam = g[4]; d.prof = g[5]; } else { d.lon = g[4]; d.lar = g[5]; d.ep = g[6]; }
+    lignes.set("pl" + k, d);
+  });
   clot["2026-10"] = { clos: true, le: "2026-11-03T08:00:00.000Z", par: "Alain Kanik" };
   function emettre() { ecoute.slice().forEach(function (f) { f(); }); }
   function abo(f) { ecoute.push(f); setTimeout(f, 0); return function () { var i = ecoute.indexOf(f); if (i >= 0) ecoute.splice(i, 1); }; }
-  function entrer() { user = { uid: "demo", email: "a.kanik@exemple.ch", nom: "Alain Kanik", role: "admin", actif: true }; authCb.forEach(function (cb) { cb(user); }); return Promise.resolve(); }
+  function entrer(quoi) {
+    user = quoi === "st" ? { uid: "st1", email: "m.rossi@exemple.ch", nom: "Marco Rossi", role: "st", actif: true } : { uid: "demo", email: "a.kanik@exemple.ch", nom: "Alain Kanik", role: "admin", actif: true };
+    authCb.forEach(function (cb) { cb(user); }); return Promise.resolve();
+  }
   return {
     demo: true,
     onAuth: function (cb) { authCb.push(cb); setTimeout(function () { cb(user); }, 0); },
-    signIn: entrer, signUp: entrer, reset: function () { return Promise.resolve(); },
+    signIn: function () { return entrer(); }, signUp: function () { return entrer(); }, demoST: function () { return entrer("st"); }, reset: function () { return Promise.resolve(); },
     signOut: function () { user = null; authCb.forEach(function (cb) { cb(null); }); return Promise.resolve(); },
-    watchMonth: function (m, cb) { return abo(function () { var map = new Map(); lignes.forEach(function (d, id) { if (d.mois === m) map.set(id, d); }); cb(map, false); }); },
+    watchMonth: function (m, cb, err, uid) { return abo(function () { var map = new Map(); lignes.forEach(function (d, id) { if (d.mois === m && (!uid || d.auteur === uid)) map.set(id, d); }); cb(map, false); }); },
     watchClosure: function (m, cb) { return abo(function () { cb(clot[m] && clot[m].clos ? clot[m] : null); }); },
     getClosure: function (m) { return Promise.resolve(!!(clot[m] && clot[m].clos)); },
     getAll: function () { var a = []; lignes.forEach(function (d, id) { var x = { _id: id }, k; for (k in d) x[k] = d[k]; a.push(x); }); return Promise.resolve(a); },
-    add: function (id, body) { cpt[body.type]++; body.num = cpt[body.type]; lignes.set(id, body); emettre(); return Promise.resolve(body.num); },
-    update: function (id, body, renum) { if (renum) { cpt[body.type]++; body.num = cpt[body.type]; } lignes.set(id, body); emettre(); return Promise.resolve(body.num); },
+    watchPlan: function (cb) { return abo(function () { var a = []; lignes.forEach(function (d, id) { if (d.statut === "prevu") a.push({ id: id, d: d }); }); cb(a); }); },
+    add: function (id, body) { if (valide(body)) { cpt[body.type]++; body.num = cpt[body.type]; } lignes.set(id, body); emettre(); return Promise.resolve(body.num || 0); },
+    update: function (id, body, renum) { if (renum) { cpt[body.type]++; body.num = cpt[body.type]; } lignes.set(id, body); emettre(); return Promise.resolve(body.num || 0); },
     remove: function (id) { lignes.delete(id); emettre(); return Promise.resolve(); },
     setClosure: function (m, v, par) { clot[m] = { clos: v, le: new Date().toISOString(), par: par }; emettre(); return Promise.resolve(); },
     watchMembers: function (cb) { return abo(function () { cb(membres.slice()); }); },
@@ -587,7 +632,7 @@ function storeFirebase(cfg) {
         dire({ uid: u.uid, email: u.email, nom: u.displayName || u.email, role: "membre", actif: false });
         return;
       }
-      dire({ uid: u.uid, email: u.email, nom: d.nom || u.displayName || u.email, role: d.role === "admin" ? "admin" : "membre", actif: d.actif === true });
+      dire({ uid: u.uid, email: u.email, nom: d.nom || u.displayName || u.email, role: d.role === "admin" ? "admin" : d.role === "st" ? "st" : "membre", actif: d.actif === true });
     }, function () { dire({ uid: u.uid, email: u.email, nom: u.displayName || u.email, role: "membre", actif: false }); });
   });
   function L(id) { return db.collection("lignes").doc(id); }
@@ -615,11 +660,15 @@ function storeFirebase(cfg) {
     },
     reset: function (mail) { return auth.sendPasswordResetEmail(mail); },
     signOut: function () { return auth.signOut(); },
-    watchMonth: function (m, cb, err) { return db.collection("lignes").where("mois", "==", m).onSnapshot(function (q) { var map = new Map(); q.forEach(function (doc) { map.set(doc.id, doc.data()); }); cb(map, q.metadata.fromCache); }, err); },
+    watchMonth: function (m, cb, err, uid) {   /* un sous-traitant ne lit que ses propres lignes : la requête porte alors sur l'auteur, le mois est trié ici */
+      var q = uid ? db.collection("lignes").where("auteur", "==", uid) : db.collection("lignes").where("mois", "==", m);
+      return q.onSnapshot(function (r) { var map = new Map(); r.forEach(function (doc) { var d = doc.data(); if (d.mois === m) map.set(doc.id, d); }); cb(map, r.metadata.fromCache); }, err);
+    },
     watchClosure: function (m, cb) { return db.collection("clotures").doc(m).onSnapshot(function (s) { cb(s.exists && s.data().clos ? s.data() : null); }, function () {}); },
     getClosure: function (m) { return db.collection("clotures").doc(m).get().then(function (s) { return !!(s.exists && s.data().clos); }); },
     getAll: function () { return db.collection("lignes").get().then(function (q) { return q.docs.map(function (d) { var x = d.data(); x._id = d.id; return x; }); }); },
-    add: numeroter,
+    watchPlan: function (cb, err) { return db.collection("lignes").where("statut", "==", "prevu").onSnapshot(function (r) { cb(r.docs.map(function (x) { return { id: x.id, d: x.data() }; })); }, err || function () {}); },
+    add: function (id, body) { return valide(body) ? numeroter(id, body) : L(id).set(body).then(function () { return 0; }); },   /* à valider ou à faire : pas encore de numéro */
     update: function (id, body, renum) { return renum ? numeroter(id, body) : L(id).set(body).then(function () { return body.num; }); },
     remove: function (id) { return L(id).delete(); },
     setClosure: function (m, v, par) { return db.collection("clotures").doc(m).set({ clos: v, le: new Date().toISOString(), par: par }); },
@@ -648,14 +697,14 @@ function champsHTML(p, multi) {
     '<label class="field"><span>Nombre</span><input type="text" inputmode="numeric" id="' + p + '-nb" value="1" autocomplete="off"></label></div>' +
     '<label class="field"><span>Repérage</span><input type="text" id="' + p + '-lieu" maxlength="120" placeholder="Axe, local, mur concerné" autocomplete="off"></label>';
   return '<div class="grid2">' +
-    '<label class="field"><span>Date de réalisation</span><input type="date" id="' + p + '-date"></label>' +
+    '<label class="field"><span id="' + p + '-date-lib">Date de réalisation</span><input type="date" id="' + p + '-date"></label>' +
     '<label class="field"><span>Saisi par</span><input type="text" id="' + p + '-par" maxlength="40" autocomplete="name"></label>' +
     '<label class="field"><span>Niveau</span><select id="' + p + '-niveau">' + opt(NIVEAUX, "Choisir") + "</select></label>" +
     '<label class="field"><span>Zone</span><select id="' + p + '-zone">' + opt(ZONES, "Sans zone") + "</select></label></div>" +
     seg("type", "Type", ORDRE_T.map(function (t) { return [t, TYPES[t].lib]; }), true, "q2") +
     seg("support", "Support", ORDRE_S.map(function (s) { return [s, SUPPORTS[s]]; }), false, "q4") +
     seg("ouv", "Ouvrage", ORDRE_O.map(function (k) { return [k, OUVRAGES[k]]; }), false, "q2") +
-    '<p class="sous-titre">Demande</p><div class="grid2">' +
+    '<p class="sous-titre bloc-dem">Demande</p><div class="grid2 bloc-dem">' +
     '<label class="field"><span>Pôle demandeur</span><select id="' + p + '-dem">' + ORDRE_P.map(function (k) { return '<option value="' + k + '">' + POLES[k] + "</option>"; }).join("") + "</select></label>" +
     '<label class="field"><span>Date de demande</span><input type="date" id="' + p + '-ddem"></label>' +
     '<label class="field" style="grid-column:1 / -1"><span>Référence de la demande</span><input type="text" id="' + p + '-ref" maxlength="80" placeholder="Nom du demandeur, mail, RFI" autocomplete="off"></label></div>' +
@@ -699,9 +748,9 @@ function adapter(p) {
   if (type === "carottage") item("Nombre", String(c.nb));
   else { item("Surface", f2(c.s) + " m2"); item("Volume", f2(c.v) + " m3"); if (c.ident) box.appendChild(h("span", { class: "tag", text: c.ident })); }
 }
-function manqueCommun(d) {
+function manqueCommun(d, prevu) {
   var m = [];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) m.push("la date de réalisation");
+  if (!prevu && !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) m.push("la date de réalisation");
   if (!d.par) m.push("ton nom");
   if (!d.niveau) m.push("le niveau");
   if (!d.type) m.push("le type");
@@ -716,9 +765,9 @@ function manqueDims(d) {
   if (!(d.nb >= 1)) m.push("le nombre");
   return m;
 }
-function controle(d) {
-  var m = manqueCommun(d).concat(d.type ? manqueDims(d) : []);
-  if (!m.length && d.ddem && d.ddem > d.date) return "La date de demande est postérieure à la date de réalisation.";
+function controle(d, prevu) {
+  var m = manqueCommun(d, prevu).concat(d.type ? manqueDims(d) : []);
+  if (!m.length && !prevu && d.ddem && d.ddem > d.date) return "La date de demande est postérieure à la date de réalisation.";
   return m.length ? "Il manque : " + m.join(", ") + "." : "";
 }
 
@@ -763,14 +812,16 @@ function majElts() {
 
 /* ---------- État ---------- */
 var moi = null;
-var st = { vue: "accueil", mois: auj().slice(0, 7), lignes: new Map(), charge: false, tardif: false, erreur: null, clos: null, edit: null, dateTouchee: false };
-var tout = { L: [], charge: false, enCours: false, erreur: false, quand: 0, cle: "" };
+var st = { vue: "accueil", mois: auj().slice(0, 7), lignes: new Map(), att: [], plan: [], charge: false, tardif: false, erreur: null, clos: null, edit: null, dateTouchee: false };
+var tout = { L: [], att: [], charge: false, enCours: false, erreur: false, quand: 0, cle: "" };
 var file = [];
 try { file = JSON.parse(lsGet("sp2.file", "[]")) || []; } catch (e) { file = []; }
 if (Store && Store.demo) file = [];
 function sauverFile() { if (!Store.demo) lsSet("sp2.file", JSON.stringify(file)); }
-var desabo = [], minuteur = null, envoiEnCours = false, finMembres = null;
+var desabo = [], minuteur = null, envoiEnCours = false, finMembres = null, finPlan = null;
 function admin() { return !!moi && moi.role === "admin"; }
+function estST() { return !!moi && moi.role === "st"; }   /* compte sous-traitant : il saisit, le GO valide */
+function valide(d) { return !d.statut || d.statut === "valide"; }   /* seules les lignes validées comptent dans le suivi et le métré */
 function lignesTriees() {
   var a = []; st.lignes.forEach(function (d, id) { if (TYPES[d.type]) a.push({ id: id, d: d }); });
   a.sort(function (x, y) { return (y.d.date || "").localeCompare(x.d.date || "") || (y.d.cree || "").localeCompare(x.d.cree || ""); });
@@ -792,7 +843,7 @@ function envoyer() {
       if (clos) { it.err = "clos"; return suivant(); }
       return tmo(Store.add(it.id, it.body), 15000).then(function () {
         file = file.filter(function (q) { return q.id !== it.id; }); sauverFile();
-        toast(code(it.body) + " enregistré"); tout.quand = 0;
+        toast(it.body.statut === "attente" ? "Saisie envoyée, à valider par le GO" : it.body.statut === "prevu" ? "Ajouté aux travaux à faire" : code(it.body) + " enregistré"); tout.quand = 0;
         return suivant();
       });
     }).catch(function (e) { it.err = e && e.code === "permission-denied" ? "refus" : "reseau"; });
@@ -813,16 +864,18 @@ function rendreAttente() {
 /* ---------- Abonnement au mois affiché ---------- */
 function suivreMois() {
   desabo.forEach(function (f) { try { f(); } catch (e) {} }); desabo = [];
-  st.lignes = new Map(); st.charge = false; st.tardif = false; st.erreur = null; st.clos = null;
+  st.lignes = new Map(); st.att = []; st.charge = false; st.tardif = false; st.erreur = null; st.clos = null;
   clearTimeout(minuteur); rendreMois();
   if (!moi) return;
   minuteur = setTimeout(function () { if (!st.charge) { st.tardif = true; rendreMois(); } }, 10000);
   var m = st.mois;
   desabo.push(Store.watchMonth(m, function (map, cache) {
     if (m !== st.mois) return;
-    st.lignes = map; if (!cache) { st.charge = true; st.tardif = false; clearTimeout(minuteur); }
+    var ok = new Map(), att = [];
+    map.forEach(function (d, id) { if (estST() || valide(d)) ok.set(id, d); else att.push({ id: id, d: d }); });
+    st.lignes = ok; st.att = att; if (!cache) { st.charge = true; st.tardif = false; clearTimeout(minuteur); }
     rendreMois();
-  }, function (e) { st.erreur = e || {}; st.charge = true; clearTimeout(minuteur); rendreMois(); }));
+  }, function (e) { st.erreur = e || {}; st.charge = true; clearTimeout(minuteur); rendreMois(); }, estST() ? moi.uid : null));
   desabo.push(Store.watchClosure(m, function (c) { if (m !== st.mois) return; st.clos = c; rendreMois(); }));
 }
 
@@ -878,12 +931,15 @@ function tableau(tb, premier, rangs, tot, videTxt) {
   tb.appendChild(tbody);
   if (rangs.length) tb.appendChild(h("tfoot", null, rang("Total", tot)));
 }
+function etiquette(d) { return d.statut === "refuse" ? ["ref", "Refusée"] : d.statut === "prevu" ? (d.bon ? ["ok", "Bon à lancer"] : ["plan", "En préparation"]) : ["att", "À valider"]; }
 function ligneEl(o) {
-  var d = o.d, b = h(o.id ? "button" : "div", { class: "ligne-b", type: o.id ? "button" : null, "data-id": o.id || null },
-    h("span", { class: "num", text: code(d) }), h("span", { class: "l1", text: descr(d) }), h("span", { class: "q", text: quant(d) }),
+  var d = o.d, b = h(o.id ? "button" : "div", { class: "ligne-b" + (valide(d) ? "" : " etat"), type: o.id ? "button" : null, "data-id": o.id || null },
+    valide(d) ? h("span", { class: "num", text: code(d) }) : h("span", { class: "num" }, h("span", { class: "puce " + etiquette(d)[0], text: etiquette(d)[1] })),
+    h("span", { class: "l1", text: descr(d) }), h("span", { class: "q", text: quant(d) }),
     h("span", { class: "l2", text: [d.niveau, d.zone, (SUPPORTS[d.support] || "") + (ouvDe(d) === "neuf" ? ", ouvrage neuf" : ""), d.lieu].filter(Boolean).join(", ") }),
-    h("span", { class: "meta", text: dateFr(d.date, true) + (d.par ? ", " + d.par : "") }));
-  var c = calc(d), dem = d.dem ? "Demande " + libPole(d.dem) + (d.ddem ? " du " + dateFr(d.ddem, true) : "") + (d.ref ? ", " + d.ref : "") : "", txt = [dem, d.rem].filter(Boolean).join(". ");
+    h("span", { class: "meta", text: (d.statut === "prevu" ? (d.pour ? "Pour le " + dateFr(d.pour, true) : "Sans date") : dateFr(d.date, true)) + (d.par ? ", " + d.par : "") }));
+  var c = calc(d), dem = d.dem && !estST() ? "Demande " + libPole(d.dem) + (d.ddem ? " du " + dateFr(d.ddem, true) : "") + (d.ref ? ", " + d.ref : "") : "",
+    txt = [d.statut === "refuse" && d.motif ? "Motif du refus : " + d.motif : "", dem, d.rem].filter(Boolean).join(". ");
   if (c.ident || txt) {
     var l3 = h("span", { class: "l2 l3" });
     if (c.ident) l3.appendChild(h("span", { class: "tag", text: c.ident }));
@@ -924,6 +980,8 @@ function rendreMois() {
   tableau($("#m-table"), "Niveau", rn.rangs, rn.tot, vt);
   var rdm = parDemandeur(LM); tableau($("#m-table-dem"), "Demandeur", rdm.rangs, rdm.tot, vt);
   $("#m-note").textContent = rs.tot.n12 || rs.tot.n23 ? "Percements en voile à prix particulier : " + rs.tot.n12 + " en 1 < 2 m2, " + rs.tot.n23 + " en 2 < 3 m2 (surface d'une ouverture, longueur x hauteur)." : "";
+  var na = st.att.filter(function (o) { return o.d.statut === "attente"; }).length, ma = $("#m-att"); ma.hidden = !na;
+  ma.textContent = na ? pl(na, "saisie") + " du sous-traitant à valider pour ce mois : " + (na > 1 ? "elles ne sont pas" : "elle n'est pas") + " dans le métré." + (admin() ? " Valide-les depuis l'accueil." : " Un administrateur doit les valider.") : "";
   var ct = $("#m-clos-txt"); ct.textContent = "";
   if (st.clos) { ct.appendChild(h("span", { class: "puce clos", text: "Mois clôturé" })); ct.appendChild(document.createTextNode(" le " + dateFr(String(st.clos.le || "").slice(0, 10)) + (st.clos.par ? " par " + st.clos.par : ""))); }
   else ct.appendChild(h("span", { class: "puce ok", text: "Mois ouvert" }));
@@ -933,9 +991,9 @@ function rendreMois() {
 
 /* ---------- Toutes les lignes : accueil et suivi ---------- */
 function chargerTout() {
-  if (!moi || tout.enCours) return;
+  if (!moi || estST() || tout.enCours) return;
   tout.enCours = true; tout.erreur = false; rendreSuivi(); rendreAccueil(); rendreDemandes();
-  tmo(Store.getAll(), 20000).then(function (L) { tout.L = L.filter(function (d) { return TYPES[d.type]; }); tout.charge = true; tout.quand = Date.now(); })
+  tmo(Store.getAll(), 20000).then(function (L) { L = L.filter(function (d) { return TYPES[d.type]; }); tout.L = L.filter(valide); tout.att = L.filter(function (d) { return d.statut === "attente"; }); tout.charge = true; tout.quand = Date.now(); })
     .catch(function () { tout.erreur = true; }).then(function () { tout.enCours = false; rendreSuivi(); rendreAccueil(); rendreDemandes(); });
 }
 function rafraichir() { tout.quand = 0; if (["accueil", "suivi", "demandes"].indexOf(st.vue) >= 0) chargerTout();
@@ -958,6 +1016,9 @@ function rendreAccueil() {
   var rec = tout.L.slice().sort(function (x, y) { return (y.cree || "").localeCompare(x.cree || ""); }).slice(0, 5);
   if (!rec.length) ul.appendChild(videEl(tout.charge ? "Aucune intervention saisie pour l'instant. Commence par une nouvelle saisie." : "Chargement…"));
   rec.forEach(function (d) { ul.appendChild(ligneEl({ id: d._id, d: d })); });
+  var la = admin() ? tout.att.slice().sort(function (x, y) { return (x.cree || "").localeCompare(y.cree || ""); }) : [], ula = $("#h-att-liste");
+  $("#h-att").hidden = !la.length; $("#h-att-titre").textContent = "À valider : " + pl(la.length, "saisie") + " du sous-traitant"; ula.textContent = "";
+  la.forEach(function (d) { ula.appendChild(ligneEl({ id: d._id, d: d })); });
 }
 function graphique(mFin) {
   var g = $("#h-graph"), mois = [], i, W = 560, H = 230, x0 = 40, y0 = 196, hMax = 168, max = 0, donnees;
@@ -1056,22 +1117,45 @@ function initDemandes() {
   });
 }
 
+/* ---------- Travaux à faire : la liste que le GO prépare pour le sous-traitant ---------- */
+function rendrePlan() {
+  var L = st.plan.slice().sort(function (x, y) { return (x.d.bon ? 0 : 1) - (y.d.bon ? 0 : 1) || (x.d.pour || "9999").localeCompare(y.d.pour || "9999") || ordreNiv(x.d.niveau) - ordreNiv(y.d.niveau) || (x.d.cree || "").localeCompare(y.d.cree || ""); });
+  var bons = L.filter(function (o) { return o.d.bon; }).length, ul = $("#p-liste");
+  $("#p-sous").textContent = estST() ? "Les travaux demandés par le GO. Ceux marqués « Bon à lancer » peuvent démarrer : ouvre la ligne et appuie sur Fait une fois réalisé." : "La liste que voit le sous-traitant. Donne le bon à lancer quand tout est prêt ; une fois la ligne marquée faite, elle arrive à valider sur l'accueil.";
+  $("#p-compte").textContent = L.length ? bons + (bons > 1 ? " bons à lancer, " : " bon à lancer, ") + (L.length - bons) + " en préparation" : "";
+  ul.textContent = ""; if (!L.length) ul.appendChild(videEl(estST() ? "Aucun travail demandé pour l'instant." : "Aucun travail prévu. Ajoute les prochains carottages et percements à faire."));
+  L.forEach(function (o) { ul.appendChild(ligneEl(o)); });
+}
+function modePrevu() { return !estST() && radio("n", "mode") === "prevu"; }
+function adapterMode() {
+  var pv = modePrevu();
+  $("#n-date-lib").textContent = pv ? "À faire pour le (facultatif)" : "Date de réalisation"; $("#n-ok").textContent = pv ? "Ajouter aux travaux à faire" : "Enregistrer"; $("#n-bon-f").hidden = !pv;
+  if (!st.dateTouchee) $("#n-date").value = pv ? "" : auj();
+}
+
 /* ---------- Navigation ---------- */
 var route = "accueil";   /* vue courante, tenue en mémoire : la page marche aussi intégrée dans un autre site */
+var versPrevu = false;   /* vrai le temps d'aller à la saisie depuis le bouton « Ajouter des travaux à faire » */
+function vuesPermises() { return estST() ? ["afaire", "saisie", "journal"] : VUES.filter(function (x) { return x !== "equipe" || admin(); }); }
+function libVue(v) { return estST() && v === "journal" ? "Mes saisies" : NAV[VUES.indexOf(v)][1]; }
 function montrerVue() {
-  var v = route; if (VUES.indexOf(v) < 0 || (v === "equipe" && !admin())) v = "accueil";
+  var permises = vuesPermises(), v = route, avantVue = st.vue; if (permises.indexOf(v) < 0) v = permises[0];
   st.vue = v;
+  if (v === "saisie" && (avantVue !== "saisie" || versPrevu)) { setRadio("n", "mode", versPrevu ? "prevu" : "fait"); adapterMode(); }
+  versPrevu = false;
   VUES.forEach(function (x) { $("#v-" + x).hidden = x !== v; });
-  $("#barre-titre").textContent = NAV[VUES.indexOf(v)][1];
+  $("#barre-titre").textContent = libVue(v);
   $$("#nav-cote a, #nav-bas a").forEach(function (a) { if (a.getAttribute("data-v") === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (moi && (v === "accueil" || v === "suivi" || v === "demandes") && Date.now() - tout.quand > 15000) chargerTout();
   if (v === "equipe") suivreEquipe();
+  if (v === "afaire") rendrePlan();
   window.scrollTo(0, 0);
 }
 function construireNav() {
   ["#nav-cote", "#nav-bas"].forEach(function (sel) {
     var box = $(sel); box.textContent = "";
-    NAV.forEach(function (n) { if (n[0] === "equipe" && !admin()) return; box.appendChild(h("a", { href: "#" + n[0], "data-v": n[0] }, ico(n[0]), h("span", { text: n[1] }))); });
+    var permises = vuesPermises();
+    NAV.forEach(function (n) { if (permises.indexOf(n[0]) < 0) return; box.appendChild(h("a", { href: "#" + n[0], "data-v": n[0] }, ico(n[0]), h("span", { text: libVue(n[0]) }))); });
   });
 }
 
@@ -1096,21 +1180,29 @@ function initSaisie() {
   });
   $("#f-n").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    if (!st.dateTouchee) $("#n-date").value = auj();
-    var commun = lire("n"), m = manqueCommun(commun), err = m.length ? "Il manque : " + m.join(", ") + "." : "", corps = rows.map(function (r) { return corpsElt(r, commun); });
+    var pv = modePrevu();
+    if (!st.dateTouchee && !pv) $("#n-date").value = auj();
+    var commun = lire("n"), m = manqueCommun(commun, pv), err = m.length ? "Il manque : " + m.join(", ") + "." : "", corps = rows.map(function (r) { return corpsElt(r, commun); });
     if (!err) corps.some(function (d, i) { var mm = manqueDims(d); if (mm.length) err = TYPES[d.type].court + " " + (i + 1) + ", il manque : " + mm.join(", ") + "."; return !!mm.length; });
-    if (!err && commun.ddem && commun.ddem > commun.date) err = "La date de demande est postérieure à la date de réalisation.";
-    if (!err && commun.mois === st.mois && st.clos) err = moisLib(st.mois) + " est clôturé. Saisis sur un mois ouvert, avec une remarque, ou fais rouvrir le mois.";
+    if (!err && !pv && commun.ddem && commun.ddem > commun.date) err = "La date de demande est postérieure à la date de réalisation.";
+    if (!err && !pv && commun.mois === st.mois && st.clos) err = moisLib(st.mois) + " est clôturé. Saisis sur un mois ouvert, avec une remarque, ou fais rouvrir le mois.";
     montrerErr("#n-err", err); if (err) return;
     lsSet("sp2.niveau", commun.niveau); lsSet("sp2.zone", commun.zone); lsSet("sp2.type", commun.type); lsSet("sp2.support", commun.support); lsSet("sp2.ouv", commun.ouv); lsSet("sp2.dem", commun.dem);
     var lot = newId(), t0 = Date.now();
-    corps.forEach(function (d, i) { d.cree = new Date(t0 + i).toISOString(); d.auteur = moi.uid; d.lot = lot; file.push({ id: newId(), body: d }); });
+    corps.forEach(function (d, i) {
+      d.cree = new Date(t0 + i).toISOString(); d.auteur = moi.uid; d.lot = lot;
+      if (estST()) { d.statut = "attente"; d.dem = ""; d.ddem = ""; d.ref = ""; }
+      if (pv) { d.statut = "prevu"; d.pour = d.date || ""; d.date = ""; d.mois = "prevu"; d.bon = $("#n-bon").checked; }
+      file.push({ id: newId(), body: d });
+    });
     sauverFile();
-    rows = [{ nb: "1" }]; $("#n-rem").value = ""; rendreElts();
-    if (commun.mois !== st.mois) { st.mois = commun.mois; suivreMois(); }
+    rows = [{ nb: "1" }]; $("#n-rem").value = ""; $("#n-bon").checked = false; rendreElts();
+    if (!pv && commun.mois !== st.mois) { st.mois = commun.mois; suivreMois(); }
     rendreAttente(); envoyer();
     window.scrollTo(0, 0);
   });
+  $("#n-mode-f").addEventListener("change", adapterMode);
+  $("#p-ajout").addEventListener("click", function () { versPrevu = true; });
   $("#attente-go").addEventListener("click", function () { file.forEach(function (i) { delete i.err; }); envoyer(); });
   $("#attente-del").addEventListener("click", function () {
     var b = this;
@@ -1121,20 +1213,37 @@ function initSaisie() {
 function preparerSaisie() {
   rows = [{ nb: "1" }]; cleElts = "?";
   remplir("n", { date: auj(), par: moi ? moi.nom : "", niveau: lsGet("sp2.niveau", ""), zone: lsGet("sp2.zone", ""), type: lsGet("sp2.type", ""), support: lsGet("sp2.support", ""), ouv: lsGet("sp2.ouv", "existant"), dem: lsGet("sp2.dem", "GO") });
-  st.dateTouchee = false;
+  st.dateTouchee = false; setRadio("n", "mode", "fait"); $("#n-bon").checked = false; adapterMode();
 }
 
 /* ---------- Édition d'une ligne ---------- */
 function ouvrir(id) {
   var d = st.lignes.get(id), i;
+  if (!d) st.att.concat(st.plan).forEach(function (o) { if (o.id === id) d = o.d; });
   if (!d) for (i = 0; i < tout.L.length; i++) if (tout.L[i]._id === id) { d = tout.L[i]; break; }
+  if (!d) for (i = 0; i < tout.att.length; i++) if (tout.att[i]._id === id) { d = tout.att[i]; break; }
   if (!d) return;
   function montrer(clos) {
-    st.edit = { id: id, d: d };
-    $("#e-titre").textContent = code(d); remplir("e", d);
-    $$("#e-champs input, #e-champs select").forEach(function (x) { x.disabled = !!clos; });
-    $("#e-clos").hidden = !clos; $("#e-actions").hidden = !!clos;
-    montrerErr("#e-err", ""); var del = $("#e-del"); del.removeAttribute("data-conf"); del.textContent = "Supprimer";
+    /* quatre cas : ligne du GO ("go"), saisie du sous-traitant à valider par un administrateur ("avalider"), saisie que le sous-traitant peut encore corriger ("st"), lecture seule */
+    var S = estST(), prevu = d.statut === "prevu", att = !prevu && !valide(d),
+      mode = prevu ? (S ? (d.bon ? "plan-st" : "lecture") : "plan-go") : S ? (att ? "st" : "lecture") : att ? (admin() ? "avalider" : "lecture") : "go", fige = !!clos || mode === "lecture", t = "";
+    st.edit = { id: id, d: d, mode: mode };
+    $("#e-titre").textContent = prevu ? "Travail à faire" : att ? (d.statut === "refuse" ? "Saisie refusée" : "Saisie à valider") : code(d); $("#e-titre").style.fontFamily = att || prevu ? "var(--titre)" : ""; remplir("e", d);
+    $("#e-date-lib").textContent = prevu ? "À faire pour le" : "Date de réalisation"; if (prevu) $("#e-date").value = d.pour || "";
+    $$("#e-champs input, #e-champs select").forEach(function (x) { x.disabled = fige; });
+    if (mode === "plan-st") { $("#e-date").disabled = true; $("#e-par").disabled = true; }
+    $("#e-clos").hidden = !clos; $("#e-actions").hidden = fige;
+    if (prevu) t = mode === "plan-go" ? (d.bon ? "Bon à lancer donné : le sous-traitant peut démarrer." : "En préparation : le sous-traitant voit la ligne mais attend ton bon à lancer.") + " Tu peux la corriger, la supprimer ou la marquer faite."
+      : mode === "plan-st" ? "Bon à lancer donné par le GO. Une fois réalisé, ajuste les dimensions si besoin puis appuie sur Fait : la ligne part en validation."
+      : "En préparation : le GO n'a pas encore donné le bon à lancer.";
+    else if (mode === "lecture") t = S ? "Saisie validée par le GO : elle ne peut plus être modifiée." : "Saisie du sous-traitant : seul un administrateur peut la valider.";
+    else if (mode === "st") t = d.statut === "refuse" ? "Saisie refusée par le GO" + (d.motif ? " : " + d.motif : "") + ". Corrige-la puis renvoie-la." : "En attente de validation par le GO. Tu peux encore la corriger.";
+    else if (mode === "avalider") t = "Saisie de " + (d.par || "sous-traitant") + ", à valider. Complète le pôle demandeur si besoin, puis valide ou refuse.";
+    var es = $("#e-statut"); es.textContent = t; es.hidden = !t;
+    $("#e-fait").hidden = mode !== "plan-go" && mode !== "plan-st"; var eb = $("#e-bon"); eb.hidden = mode !== "plan-go"; eb.textContent = d.bon ? "Retirer le bon à lancer" : "Donner le bon à lancer";
+    $("#e-val").hidden = mode !== "avalider"; $("#e-ok").hidden = mode === "avalider" || mode === "plan-st"; $("#e-ok").textContent = mode === "st" && d.statut === "refuse" ? "Renvoyer au GO" : "Enregistrer";
+    var rf = $("#e-refus"); rf.hidden = mode !== "avalider"; rf.removeAttribute("data-conf"); rf.textContent = "Refuser"; $("#e-motif-f").hidden = true; $("#e-motif").value = "";
+    montrerErr("#e-err", ""); var del = $("#e-del"); del.hidden = S; del.removeAttribute("data-conf"); del.textContent = "Supprimer";
     $("#dlg").showModal();
   }
   if (d.mois === st.mois) montrer(st.clos); else Store.getClosure(d.mois).then(montrer, function () { montrer(false); });
@@ -1144,23 +1253,72 @@ function initEdition() {
   $("#e-fermer").addEventListener("click", function () { $("#dlg").close(); });
   $("#f-e").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var e = st.edit; if (!e) return;
-    var d = lire("e"), err = controle(d); montrerErr("#e-err", err); if (err) return;
-    var ok = $("#e-ok"); ok.disabled = true;
-    d.num = e.d.num; d.cree = e.d.cree || new Date().toISOString(); d.auteur = e.d.auteur || moi.uid; d.maj = new Date().toISOString(); if (e.d.lot) d.lot = e.d.lot;
+    var e = st.edit; if (!e || e.mode === "lecture" || e.mode === "avalider" || e.mode === "plan-st") return;
+    var plan = e.mode === "plan-go", d = lire("e"), err = controle(d, plan); montrerErr("#e-err", err); if (err) return;
+    var ok = $("#e-ok"), enST = e.mode === "st"; ok.disabled = true;
+    if (plan) { d.statut = "prevu"; d.pour = d.date || ""; d.date = ""; d.mois = "prevu"; d.bon = !!e.d.bon; }
+    else { if (e.d.planPar) d.planPar = e.d.planPar; if (e.d.pour) d.pour = e.d.pour; }
+    if (e.d.num) d.num = e.d.num; d.cree = e.d.cree || new Date().toISOString(); d.auteur = e.d.auteur || moi.uid; d.maj = new Date().toISOString(); if (e.d.lot) d.lot = e.d.lot;
+    if (enST) { d.statut = "attente"; d.dem = e.d.dem || ""; d.ddem = e.d.ddem || ""; d.ref = e.d.ref || ""; }   /* corrigée ou renvoyée : elle repasse à valider */
+    else if (e.d.valPar) { d.statut = "valide"; d.valPar = e.d.valPar; d.valLe = e.d.valLe || ""; }
     var p = d.mois !== e.d.mois ? tmo(Store.getClosure(d.mois)).then(function (clos) { if (clos) throw { code: "clos" }; }) : Promise.resolve();
-    p.then(function () { return tmo(Store.update(e.id, d, d.type !== e.d.type || !d.num), 15000); })
-     .then(function () { $("#dlg").close(); toast(code(d) + " modifié"); rafraichir(); })
+    p.then(function () { return tmo(Store.update(e.id, d, !enST && !plan && (d.type !== e.d.type || !d.num)), 15000); })
+     .then(function () { $("#dlg").close(); toast(enST ? "Saisie envoyée, à valider par le GO" : plan ? "Travail à faire modifié" : code(d) + " modifié"); rafraichir(); })
      .catch(function (x) {
        var c = x && x.code;
        montrerErr("#e-err", c === "clos" ? moisLib(d.mois) + " est clôturé : choisis une autre date." : c === "permission-denied" ? "Modification refusée : le mois est clôturé ou ton compte n'a pas ce droit." : "Pas de réponse du journal. Vérifie le réseau et réessaie.");
      }).then(function () { ok.disabled = false; });
   });
+  $("#e-bon").addEventListener("click", function () {   /* bon à lancer : le GO libère (ou retient) un travail à faire */
+    var b = this, e = st.edit, d = {}, k; if (!e || e.mode !== "plan-go") return;
+    for (k in e.d) if (k !== "_id" && e.d[k] !== undefined) d[k] = e.d[k];
+    d.bon = !e.d.bon; d.bonPar = moi.nom; d.bonLe = new Date().toISOString();
+    b.disabled = true; montrerErr("#e-err", "");
+    tmo(Store.update(e.id, d, false), 15000).then(function () { $("#dlg").close(); toast(d.bon ? "Bon à lancer donné" : "Bon à lancer retiré"); })
+      .catch(function () { montrerErr("#e-err", "La modification n'a pas pu être enregistrée. Réessaie."); }).then(function () { b.disabled = false; });
+  });
+  $("#e-fait").addEventListener("click", function () {   /* travail réalisé : chez le sous-traitant il part à valider, chez le GO il entre tout de suite dans le suivi */
+    var b = this, e = st.edit; if (!e || (e.mode !== "plan-go" && e.mode !== "plan-st")) return;
+    var S = e.mode === "plan-st", d = lire("e"), err = controle(d, true), now = new Date().toISOString(); montrerErr("#e-err", err); if (err) return;
+    d.pour = e.d.pour || ""; d.date = auj(); d.mois = d.date.slice(0, 7); d.cree = e.d.cree || now; d.maj = now; if (e.d.lot) d.lot = e.d.lot; d.planPar = e.d.par || ""; d.auteur = moi.uid;
+    if (S) { d.statut = "attente"; d.par = moi.nom; d.dem = e.d.dem || ""; d.ddem = e.d.ddem || ""; d.ref = e.d.ref || ""; }
+    b.disabled = true;
+    tmo(Store.getClosure(d.mois)).then(function (clos) { if (clos) throw { code: "clos" }; return tmo(Store.update(e.id, d, !S), 15000); })
+      .then(function () { $("#dlg").close(); toast(S ? "Marqué fait, à valider par le GO" : code(d) + " enregistré"); rafraichir(); })
+      .catch(function (x) {
+        var c = x && x.code;
+        montrerErr("#e-err", c === "clos" ? moisLib(d.mois) + " est clôturé : le GO doit rouvrir le mois." : c === "permission-denied" ? "Refusé : le bon à lancer a peut-être été retiré, ou ton compte n'a pas ce droit." : "Pas de réponse du journal. Vérifie le réseau et réessaie.");
+      }).then(function () { b.disabled = false; });
+  });
+  $("#e-val").addEventListener("click", function () {   /* validation par un administrateur : la saisie reçoit son numéro et entre dans le suivi */
+    var b = this, e = st.edit; if (!e || e.mode !== "avalider") return;
+    var d = lire("e"), err = controle(d), now = new Date().toISOString(); montrerErr("#e-err", err); if (err) return;
+    b.disabled = true;
+    d.cree = e.d.cree || now; d.auteur = e.d.auteur || moi.uid; d.maj = now; if (e.d.lot) d.lot = e.d.lot;
+    d.statut = "valide"; d.valPar = moi.nom; d.valLe = now; if (e.d.planPar) d.planPar = e.d.planPar; if (e.d.pour) d.pour = e.d.pour;
+    tmo(Store.getClosure(d.mois)).then(function (clos) { if (clos) throw { code: "clos" }; return tmo(Store.update(e.id, d, true), 15000); })
+      .then(function () { $("#dlg").close(); toast(code(d) + " validé"); rafraichir(); })
+      .catch(function (x) {
+        var c = x && x.code;
+        montrerErr("#e-err", c === "clos" ? moisLib(d.mois) + " est clôturé : rouvre le mois pour valider cette saisie." : c === "permission-denied" ? "Validation refusée : ton compte n'a pas ce droit." : "Pas de réponse du journal. Vérifie le réseau et réessaie.");
+      }).then(function () { b.disabled = false; });
+  });
+  $("#e-refus").addEventListener("click", function () {   /* refus : la saisie reste chez le sous-traitant, avec le motif, hors du suivi */
+    var b = this, e = st.edit, d = {}, k; if (!e || e.mode !== "avalider") return;
+    if (!b.getAttribute("data-conf")) { b.setAttribute("data-conf", "1"); b.textContent = "Confirmer le refus"; $("#e-motif-f").hidden = false; $("#e-motif").focus(); return; }
+    var motif = $("#e-motif").value.trim(); if (!motif) { montrerErr("#e-err", "Indique le motif du refus : le sous-traitant le lira."); return; }
+    for (k in e.d) if (k !== "_id" && e.d[k] !== undefined) d[k] = e.d[k];
+    d.statut = "refuse"; d.motif = motif; d.refPar = moi.nom; d.refLe = new Date().toISOString();
+    b.disabled = true; montrerErr("#e-err", "");
+    tmo(Store.update(e.id, d, false), 15000).then(function () { $("#dlg").close(); toast("Saisie refusée"); rafraichir(); })
+      .catch(function (x) { montrerErr("#e-err", x && x.code === "permission-denied" ? "Refus impossible : le mois est clôturé ou ton compte n'a pas ce droit." : "Pas de réponse du journal. Vérifie le réseau et réessaie."); })
+      .then(function () { b.disabled = false; });
+  });
   $("#e-del").addEventListener("click", function () {
-    var b = this, e = st.edit; if (!e) return;
+    var b = this, e = st.edit; if (!e || estST()) return;
     if (!b.getAttribute("data-conf")) { b.setAttribute("data-conf", "1"); b.textContent = "Confirmer la suppression"; return; }
     b.disabled = true;
-    tmo(Store.remove(e.id)).then(function () { $("#dlg").close(); toast(code(e.d) + " supprimé"); rafraichir(); })
+    tmo(Store.remove(e.id)).then(function () { $("#dlg").close(); toast(e.d.statut === "prevu" ? "Travail à faire supprimé" : code(e.d) + " supprimé"); rafraichir(); })
       .catch(function () { montrerErr("#e-err", "Suppression impossible pour l'instant. Réessaie."); }).then(function () { b.disabled = false; });
   });
 }
@@ -1182,7 +1340,7 @@ function enregistrer(nom, blob) {
 /* Métré façon chantier : une ligne par intervention, à l'unité ou au m3, puis prix unitaire et prix total */
 var CHANTIER = { lieu: "Hôtel Fairmont, Quai du Mont-Blanc 19, Genève", cfc: "CFC 112 Démolition", st: "ORLLATI" };
 function pt(n) { return String(arr(n, 3)); }
-function rangsMetre(L, interne) {   /* carottage : à l'unité ; sciage : à l'unité sous 3 m2 d'ouverture, sinon au m3 */
+function rangsMetre(L, interne) {   /* carottage : à l'unité ; sciage dans un mur : à l'unité sous 3 m2 d'ouverture, sinon au m3 ; sciage en dalle : au m3 */
   return L.slice().sort(function (x, y) {
     return ORDRE_T.indexOf(x.type) - ORDRE_T.indexOf(y.type) || ordreSup(x.support, y.support) || ORDRE_O.indexOf(ouvDe(x)) - ORDRE_O.indexOf(ouvDe(y)) || ordreNiv(x.niveau) - ordreNiv(y.niveau)
       || (x.zone || "").localeCompare(y.zone || "") || (x.date || "").localeCompare(y.date || "") || (x.num || 0) - (y.num || 0);
@@ -1461,7 +1619,8 @@ function initMetre() {
   });
   $("#m-clore").addEventListener("click", function () {
     var b = this;
-    if (!b.getAttribute("data-conf")) { b.setAttribute("data-conf", "1"); b.textContent = st.clos ? "Confirmer la réouverture" : "Confirmer la clôture de " + moisLib(st.mois).toLowerCase(); return; }
+    if (!b.getAttribute("data-conf")) { b.setAttribute("data-conf", "1"); var na = st.att.filter(function (o) { return o.d.statut === "attente"; }).length;
+      b.textContent = st.clos ? "Confirmer la réouverture" : "Confirmer la clôture de " + moisLib(st.mois).toLowerCase() + (na ? " (" + (na > 1 ? na + " saisies à valider resteront" : "1 saisie à valider restera") + " hors métré)" : ""); return; }
     b.disabled = true; montrerErr("#m-err", "");
     tmo(Store.setClosure(st.mois, !st.clos, moi.nom)).then(function () { toast(st.clos ? "Mois rouvert" : "Mois clôturé"); })
       .catch(function () { montrerErr("#m-err", "La clôture n'a pas pu être enregistrée. Réessaie."); }).then(function () { b.disabled = false; b.removeAttribute("data-conf"); });
@@ -1488,12 +1647,16 @@ function suivreEquipe() {
       var estMoi = moi && x.uid === moi.uid, actions = h("span", { class: "btns" });
       function bouton(txt, patch, cls) { var b = h("button", { class: "btn" + (cls ? " " + cls : ""), type: "button", text: txt }); b.addEventListener("click", function () { b.disabled = true; Store.setMember(x.uid, patch).then(function () { toast("Équipe mise à jour"); }).catch(function () { montrerErr("#eq-err", "La modification n'a pas pu être enregistrée."); b.disabled = false; }); }); actions.appendChild(b); }
       if (!estMoi) {
-        if (!x.actif) bouton("Valider le compte", { actif: true }, "btn-p"); else bouton("Désactiver", { actif: false });
-        if (x.actif) bouton(x.role === "admin" ? "Retirer l'administration" : "Nommer administrateur", { role: x.role === "admin" ? "membre" : "admin" });
+        if (!x.actif) { bouton("Valider en GO", { actif: true, role: x.role === "admin" ? "admin" : "membre" }, "btn-p"); bouton("Valider comme sous-traitant", { actif: true, role: "st" }); }
+        else {
+          bouton("Désactiver", { actif: false });
+          if (x.role === "st") bouton("Passer en GO", { role: "membre" });
+          else { bouton(x.role === "admin" ? "Retirer l'administration" : "Nommer administrateur", { role: x.role === "admin" ? "membre" : "admin" }); if (x.role !== "admin") bouton("Passer en sous-traitant", { role: "st" }); }
+        }
       }
       box.appendChild(h("div", { class: "membre" }, h("span", { class: "pastille", style: "border-color:var(--bleu);color:var(--bleu);cursor:default", text: initiales(x.nom) }),
         h("span", { class: "m-qui" }, h("b", { text: (x.nom || x.email) + (estMoi ? " (toi)" : "") }), h("span", { text: x.email || "" })),
-        h("span", { class: "puce " + (x.actif ? "ok" : "att"), text: x.actif ? "Actif" : "En attente" }), x.role === "admin" ? h("span", { class: "puce clos", text: "Administrateur" }) : null, actions));
+        h("span", { class: "puce " + (x.actif ? "ok" : "att"), text: x.actif ? "Actif" : "En attente" }), x.role === "admin" ? h("span", { class: "puce clos", text: "Administrateur" }) : x.role === "st" ? h("span", { class: "puce att", text: "Sous-traitant" }) : null, actions));
     });
     if (!liste.length) box.appendChild(h("div", { class: "vide-bloc", text: "Aucun compte pour l'instant." }));
   });
@@ -1508,7 +1671,7 @@ function reglerAuth(mode) {
   $("#a-mdp").setAttribute("autocomplete", mode === "inscription" ? "new-password" : "current-password");
   $("#a-ok").textContent = Store.demo ? "Entrer dans la démonstration" : mode === "inscription" ? "Créer mon compte" : mode === "oubli" ? "Recevoir le lien" : "Se connecter";
   $("#a-vers-ins").hidden = mode !== "connexion" || Store.demo; $("#a-vers-oubli").hidden = mode !== "connexion" || Store.demo; $("#a-vers-con").hidden = mode === "connexion";
-  $("#a-demo").hidden = !Store.demo;
+  $("#a-demo").hidden = !Store.demo; $("#a-vers-st").hidden = !Store.demo;
   if (Store.demo) { $("#a-mail").value = "a.kanik@exemple.ch"; $("#a-mdp").value = "demonstration"; $("#a-mail").disabled = true; $("#a-mdp").disabled = true; }
 }
 function erreurAuth(e) {
@@ -1524,6 +1687,7 @@ function initAuth() {
   $("#a-vers-ins").addEventListener("click", function () { reglerAuth("inscription"); });
   $("#a-vers-oubli").addEventListener("click", function () { reglerAuth("oubli"); });
   $("#a-vers-con").addEventListener("click", function () { reglerAuth("connexion"); });
+  $("#a-vers-st").addEventListener("click", function () { if (Store.demoST) Store.demoST(); });
   $("#f-auth").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var nom = $("#a-nom").value.trim(), mail = $("#a-mail").value.trim(), mdp = $("#a-mdp").value, ok = $("#a-ok"), p;
@@ -1547,16 +1711,21 @@ function surAuth(u) {
   var avant = moi; moi = u && u.actif ? u : null;
   $("#splash").hidden = true; $("#auth").hidden = !!u; $("#enattente").hidden = !(u && !u.actif); $("#app").hidden = !moi;
   if (u && !u.actif) $("#ea-txt").textContent = "Ton compte " + u.email + " est créé. Un administrateur doit le valider avant que tu puisses accéder au suivi.";
+  document.body.classList.toggle("role-st", estST());
   if (!moi) {
     desabo.forEach(function (f) { try { f(); } catch (e) {} }); desabo = []; if (finMembres) { finMembres(); finMembres = null; }
-    tout = { L: [], charge: false, enCours: false, erreur: false, quand: 0, cle: "" }; route = "accueil"; reglerAuth("connexion"); return;
+    if (finPlan) { finPlan(); finPlan = null; } st.plan = [];
+    tout = { L: [], att: [], charge: false, enCours: false, erreur: false, quand: 0, cle: "" }; route = "accueil"; reglerAuth("connexion"); return;
   }
-  var ini = initiales(moi.nom), role = moi.role === "admin" ? "Administrateur" : "Membre";
+  var ini = initiales(moi.nom), role = moi.role === "admin" ? "Administrateur" : estST() ? "Sous-traitant" : "Membre";
   $("#moi-barre").textContent = ini; $("#moi-init-c").textContent = ini; $("#moi-nom-c").textContent = moi.nom; $("#moi-role-c").textContent = role;
   $("#dm-nom").textContent = moi.nom; $("#dm-mail").textContent = moi.email + ", " + role.toLowerCase(); $("#dm-equipe").hidden = !admin();
   $("#demo").hidden = !Store.demo;
+  $("#j-h1").textContent = estST() ? "Mes saisies" : "Journal";
+  $("#j-p").textContent = estST() ? "Tes saisies du mois. Tant qu'une saisie n'est pas validée par le GO, tu peux la corriger d'un appui." : "Toutes les lignes du mois, à corriger d'un appui.";
   construireNav();
-  if (!avant || avant.uid !== moi.uid) { preparerSaisie(); st.mois = auj().slice(0, 7); suivreMois(); tout.quand = 0; }
+  if (!avant || avant.uid !== moi.uid || avant.role !== moi.role) { tout.L = []; tout.att = []; tout.charge = false; preparerSaisie(); st.mois = auj().slice(0, 7); suivreMois(); tout.quand = 0;
+    if (finPlan) finPlan(); st.plan = []; finPlan = Store.watchPlan(function (liste) { st.plan = liste; rendrePlan(); }, function () {}); }
   else rendreMois();
   montrerVue(); rendreAttente(); envoyer();
 }
